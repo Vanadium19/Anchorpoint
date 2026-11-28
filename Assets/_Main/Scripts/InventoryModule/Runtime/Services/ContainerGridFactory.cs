@@ -30,6 +30,7 @@ namespace InventoryModule
                 if (fallbackGridPrefab != null && result.PrimaryGrid != null)
                 {
                     var grid = InstantiateGrid(fallbackGridPrefab, contentContainer);
+                    result.HeightReference = grid.transform as RectTransform;
                     grid.OverrideGridSize(result.PrimaryGrid.Width, result.PrimaryGrid.Height);
                     grid.RefreshGridFromTable(result.PrimaryGrid);
                     result.Grids.Add(grid);
@@ -43,6 +44,7 @@ namespace InventoryModule
             if (panelPrefab != null)
             {
                 var panelInstance = InstantiatePanel(panelPrefab, contentContainer);
+                result.HeightReference = panelInstance.transform as RectTransform;
 
                 var panelGrids = containerGrids.GetGridsFromPanel(panelInstance);
 
@@ -86,6 +88,7 @@ namespace InventoryModule
             else if (fallbackGridPrefab != null && result.PrimaryGrid != null)
             {
                 var grid = InstantiateGrid(fallbackGridPrefab, contentContainer);
+                result.HeightReference = grid.transform as RectTransform;
                 grid.OverrideGridSize(result.PrimaryGrid.Width, result.PrimaryGrid.Height);
                 grid.RefreshGridFromTable(result.PrimaryGrid);
                 result.Grids.Add(grid);
@@ -105,6 +108,7 @@ namespace InventoryModule
                 return result;
 
             var newGrid = InstantiateGrid(gridPrefab, contentContainer);
+            result.HeightReference = newGrid.transform as RectTransform;
             newGrid.OverrideGridSize(grid.Width, grid.Height);
             newGrid.RefreshGridFromTable(grid);
             result.Grids.Add(newGrid);
@@ -129,6 +133,7 @@ namespace InventoryModule
                 if (panelPrefab != null)
                 {
                     var panelInstance = InstantiatePanel(panelPrefab, contentContainer);
+                    result.HeightReference = panelInstance.transform as RectTransform;
 
                     var panelGrids = panelInstance.GetComponentsInChildren<AbstractGrid>();
 
@@ -184,6 +189,7 @@ namespace InventoryModule
                     else if (fallbackGridPrefab != null)
                     {
                         var grid = InstantiateGrid(fallbackGridPrefab, contentContainer);
+                        result.HeightReference = grid.transform as RectTransform;
                         var gridTable = existingGrid ?? new GridTable(grid.GridWidth, grid.GridHeight);
                         result.PrimaryGrid = gridTable;
                         grid.RefreshGridFromTable(gridTable);
@@ -194,6 +200,7 @@ namespace InventoryModule
             else if (fallbackGridPrefab != null)
             {
                 var grid = InstantiateGrid(fallbackGridPrefab, contentContainer);
+                result.HeightReference = grid.transform as RectTransform;
                 var gridTable = existingGrid ?? new GridTable(grid.GridWidth, grid.GridHeight);
                 result.PrimaryGrid = gridTable;
                 grid.RefreshGridFromTable(gridTable);

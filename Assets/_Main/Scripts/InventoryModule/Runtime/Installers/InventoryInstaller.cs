@@ -10,6 +10,9 @@ namespace InventoryModule
         [Header("Catalog")]
         [SerializeField] private ItemCatalog itemCatalog;
 
+        [Header("Grid Style")]
+        [SerializeField] private GridStyleSo gridStyle;
+
         [Header("UI References")]
         [SerializeField] private GameObject inventoryUI;
         [SerializeField] private GameObject externalPanel;
@@ -29,6 +32,9 @@ namespace InventoryModule
         public override void InstallBindings()
         {
             Container.Bind<ItemCatalog>().FromInstance(itemCatalog).AsSingle();
+
+            var style = gridStyle != null ? gridStyle : ScriptableObject.CreateInstance<GridStyleSo>();
+            Container.Bind<GridStyleSo>().FromInstance(style).AsSingle();
 
             InstallGlobalBindings();
             InstallSceneBindings();

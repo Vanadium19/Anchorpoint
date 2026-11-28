@@ -114,16 +114,29 @@ namespace InventoryModule
 
                 var (currentW, currentH) = GetCurrentDimensions(view);
 
-                _currentGridPos.x = Mathf.Clamp(_currentGridPos.x, 0, _currentTargetGrid.GridWidth - currentW);
-                _currentGridPos.y = Mathf.Clamp(_currentGridPos.y, 0, _currentTargetGrid.GridHeight - currentH);
+                _currentGridPos.x = Mathf.Clamp(_currentGridPos.x, 0, Mathf.Max(0, _currentTargetGrid.GridWidth - currentW));
+                _currentGridPos.y = Mathf.Clamp(_currentGridPos.y, 0, Mathf.Max(0, _currentTargetGrid.GridHeight - currentH));
 
-                bool fitsInGrid = _currentGridPos.x >= 0 && _currentGridPos.y >= 0
-                    && _currentGridPos.x + currentW <= _currentTargetGrid.GridWidth
+                bool fitsInGrid = _currentGridPos.x + currentW <= _currentTargetGrid.GridWidth
                     && _currentGridPos.y + currentH <= _currentTargetGrid.GridHeight;
 
-                _currentIsValid = fitsInGrid && _currentTargetGrid.Grid.OverlapCheck(_currentGridPos.x, _currentGridPos.y, currentW, currentH, view.Item);
+                var canPlace = fitsInGrid
+                    && _currentTargetGrid.Grid.OverlapCheck(_currentGridPos.x, _currentGridPos.y, currentW, currentH, view.Item);
 
-                _currentTargetGrid.ShowHighlight(_currentGridPos.x, _currentGridPos.y, currentW, currentH, _currentIsValid);
+                if (canPlace && view.Item.IsContainer)
+                {
+                    var metadata = view.Item.GetMetadata<ContainerMetadata>();
+
+                    if (metadata != null && metadata.IsInsertingInsideYourself(_currentTargetGrid.Grid))
+                        canPlace = false;
+                }
+
+                _currentIsValid = canPlace;
+
+                var highlightValid = canPlace
+                    || (_stackTargetItem != null && view.Item.IsStackable);
+
+                _currentTargetGrid.ShowHighlight(_currentGridPos.x, _currentGridPos.y, currentW, currentH, highlightValid);
             }
             else
             {

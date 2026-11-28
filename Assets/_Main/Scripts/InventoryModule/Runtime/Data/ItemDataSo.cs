@@ -12,6 +12,9 @@ namespace InventoryModule
         [SerializeField, TextArea] private string description = "";
         [SerializeField] private Sprite icon;
 
+        [Header("Rarity")]
+        [SerializeField] private ItemRaritySo rarity;
+
         [Header("Localization")]
         [SerializeField] private string nameKey = "";
         [SerializeField] private string descriptionKey = "";
@@ -52,6 +55,7 @@ namespace InventoryModule
             string.IsNullOrEmpty(descriptionKey) ? description : LocalizedText.Get(descriptionKey);
 
         public Sprite Icon => icon;
+        public ItemRaritySo Rarity => rarity;
         public EquipmentSlotType EquipmentSlotType => equipmentSlotType;
         public bool IsEquippable => isEquippable;
         public bool IsStackable => isStackable;

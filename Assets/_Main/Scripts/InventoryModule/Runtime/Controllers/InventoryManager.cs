@@ -285,6 +285,16 @@ namespace InventoryModule
 
             existingItem.RemoveItselfFromLocation();
 
+            if (existingItem.IsStackable)
+            {
+                var remaining = TryStackExistingItem(existingItem);
+
+                if (remaining <= 0)
+                    return true;
+
+                existingItem.StackCount = remaining;
+            }
+
             if (TryPlaceInSection(existingItem))
                 return true;
 
@@ -310,6 +320,88 @@ namespace InventoryModule
             }
 
             return stackCount;
+        }
+
+        private int TryStackExistingItem(ItemTable existingItem)
+        {
+            var remaining = existingItem.StackCount;
+
+            foreach (var grid in GetAllSections())
+            {
+                remaining = TryStackExistingIntoGrid(grid, existingItem, remaining);
+
+                if (remaining <= 0)
+                    return 0;
+            }
+
+            foreach (var grid in GetAllSections())
+            {
+                var items = grid.GetAllItems();
+
+                foreach (var item in items)
+                {
+                    if (!item.IsContainer)
+                        continue;
+
+                    var metadata = item.GetMetadata<ContainerMetadata>();
+
+                    if (metadata?.Inventories == null)
+                        continue;
+
+                    foreach (var containerGrid in metadata.Inventories)
+                    {
+                        remaining = TryStackExistingIntoGrid(containerGrid, existingItem, remaining);
+
+                        if (remaining <= 0)
+                            return 0;
+                    }
+                }
+            }
+
+            if (_slotService == null)
+                return remaining;
+
+            foreach (var slot in _slotService.GetAllSlots())
+            {
+                if (!slot.IsEquipped || slot.EquippedItem is not { IsContainer: true })
+                    continue;
+
+                var metadata = slot.EquippedItem.GetMetadata<ContainerMetadata>();
+
+                if (metadata?.Inventories == null)
+                    continue;
+
+                foreach (var containerGrid in metadata.Inventories)
+                {
+                    remaining = TryStackExistingIntoGrid(containerGrid, existingItem, remaining);
+
+                    if (remaining <= 0)
+                        return 0;
+                }
+            }
+
+            return remaining;
+        }
+
+        private static int TryStackExistingIntoGrid(GridTable grid, ItemTable existingItem, int remaining)
+        {
+            var items = grid.GetAllItems();
+
+            foreach (var item in items)
+            {
+                if (remaining <= 0)
+                    return 0;
+
+                if (item == existingItem)
+                    continue;
+
+                if (item.ItemDataSo != existingItem.ItemDataSo || !item.IsStackable || item.StackCount >= item.MaxStack)
+                    continue;
+
+                remaining = item.TryAddToStack(remaining);
+            }
+
+            return remaining;
         }
 
         private bool TryPlaceInSection(ItemTable itemTable)

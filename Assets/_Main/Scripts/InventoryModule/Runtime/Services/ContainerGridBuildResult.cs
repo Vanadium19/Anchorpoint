@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace InventoryModule
 {
@@ -7,5 +8,7 @@ namespace InventoryModule
         public List<AbstractGrid> Grids { get; } = new();
 
         public GridTable PrimaryGrid { get; set; }
+
+        public RectTransform HeightReference { get; set; }
     }
 }
