@@ -1,6 +1,5 @@
 using ComponentsModule;
 using FSMModule;
-using PlayerModule;
 using UnityEngine;
 
 namespace EnemyModule
@@ -11,52 +10,47 @@ namespace EnemyModule
 
         private readonly Transform _transform;
 
-        private readonly PlayerProvider _playerProvider;
+        private readonly EnemyTargetSelector _targetSelector;
         private readonly Blackboard _blackboard;
 
         private readonly IRangedAttackComponent _attack;
         private readonly IPathMoveComponent _movement;
         private readonly ITargetRotationComponent _rotation;
-        private readonly ILineOfSightComponent _lineOfSight;
-
-        private Transform _player;
         private float _nextFireTime;
 
         public AttackState(EnemyConfig config,
             Transform transform,
-            PlayerProvider playerProvider,
+            EnemyTargetSelector targetSelector,
             IRangedAttackComponent attack,
             Blackboard blackboard,
             IPathMoveComponent movement,
-            ITargetRotationComponent rotation,
-            ILineOfSightComponent lineOfSight)
+            ITargetRotationComponent rotation)
         {
             _config = config;
             _transform = transform;
-            _playerProvider = playerProvider;
+            _targetSelector = targetSelector;
             _attack = attack;
             _blackboard = blackboard;
             _movement = movement;
             _rotation = rotation;
-            _lineOfSight = lineOfSight;
         }
 
         public bool NeedsReload => _attack.IsEmpty;
 
         public void OnEnter()
         {
-            _player ??= _playerProvider.Get<Transform>();
             _movement.Stop();
         }
 
         public void OnUpdate(float deltaTime)
         {
-            TryUpdateVisibleTarget(out _);
+            if (!TryUpdateVisibleTarget(out var targetPosition))
+            {
+                _movement.Stop();
+                return;
+            }
 
             _movement.Stop();
-
-            if (!_blackboard.TryGetValue(BlackboardTag.TargetPosition, out Vector3 targetPosition))
-                return;
 
             _rotation.RotateTowards(targetPosition, _config.CombatTurnSpeed);
 
@@ -83,19 +77,20 @@ namespace EnemyModule
 
         private bool TryUpdateVisibleTarget(out Vector3 targetPosition)
         {
-            _player ??= _playerProvider.Get<Transform>();
             targetPosition = default;
 
-            if (_player == null)
-                return false;
-
-            var canSeePlayer = _lineOfSight.CheckLineOfSight(_player, _config.SightDistance, _config.ViewAngle, _config.ViewMask, out targetPosition);
-
-            if (!canSeePlayer)
+            if (!_targetSelector.TryGetVisibleTarget(
+                    _transform,
+                    _config.SightDistance,
+                    _config.ViewAngle,
+                    out var target,
+                    out targetPosition))
                 return false;
 
             _blackboard.SetValue(BlackboardTag.TargetPosition, targetPosition);
+            _blackboard.SetObject(BlackboardTag.TargetTransform, target);
             return true;
         }
+
     }
 }

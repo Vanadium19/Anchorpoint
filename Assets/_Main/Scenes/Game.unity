@@ -119751,6 +119751,8 @@ GameObject:
   - component: {fileID: 489959979}
   - component: {fileID: 489959980}
   - component: {fileID: 489959981}
+  - component: {fileID: 489959982}
+  - component: {fileID: 489959983}
   m_Layer: 0
   m_Name: SceneContext
   m_TagString: Untagged
@@ -119784,6 +119786,8 @@ MonoBehaviour:
   - {fileID: 489959980}
   - {fileID: 489959981}
   - {fileID: 2029948859}
+  - {fileID: 489959982}
+  - {fileID: 489959983}
   _installerPrefabs: []
   _autoRun: 1
   OnPreInstall:
@@ -119955,6 +119959,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e382d1cffdec2041ba8ad46a087cfdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TradeModule::TradeModule.TradeInstaller
+--- !u!114 &489959982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489959967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3706d9c7f861f68479a2bad3595547ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SettlersModule::SettlersModule.SettlerSpawnInstaller
+  config: {fileID: 11400000, guid: 4ae1df25d20b46a45bc019603f20c7ac, type: 2}
+--- !u!114 &489959983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489959967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0d1272ade711d14687f3b2d1cdade28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NpcBaseModule::NpcBaseModule.DialogueCameraFocusInstaller
+  cameraFocus: {fileID: 1150780810}
 --- !u!21 &490028796
 Material:
   serializedVersion: 8
@@ -276532,6 +276562,7 @@ GameObject:
   - component: {fileID: 1150780806}
   - component: {fileID: 1150780809}
   - component: {fileID: 1150780808}
+  - component: {fileID: 1150780810}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -276801,6 +276832,24 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1150780810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150780794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 125f5607c422af64192fcb660f7c2661, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NpcBaseModule::NpcBaseModule.DialogueCameraFocus
+  playerRoot: {fileID: 1150780799}
+  playerCamera: {fileID: 330585545}
+  focusSpeed: 720
+  fallbackTargetHeight: 1.6
+  minPitch: -65
+  maxPitch: 65
 --- !u!21 &1150906101
 Material:
   serializedVersion: 8

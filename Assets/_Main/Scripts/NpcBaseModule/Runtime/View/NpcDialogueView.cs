@@ -14,8 +14,8 @@ namespace NpcBaseModule
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Transform answersRoot;
         [SerializeField] private Button answerButtonPrefab;
-        [SerializeField] private string continueButtonText = "Далее";
-        [SerializeField] private string endButtonText = "Закончить";
+        [SerializeField] private string continueButtonText = "Р”Р°Р»РµРµ";
+        [SerializeField] private string endButtonText = "Р—Р°РєРѕРЅС‡РёС‚СЊ";
 
         private readonly List<Button> _buttons = new();
 
@@ -42,7 +42,10 @@ namespace NpcBaseModule
                 npcNameText.SetText(npcName);
 
             if (relationshipText != null)
-                relationshipText.SetText($"Отношения: {relationshipLevel}");
+            {
+                relationshipText.gameObject.SetActive(true);
+                relationshipText.SetText($"РћС‚РЅРѕС€РµРЅРёСЏ: {relationshipLevel}");
+            }
 
             if (messageText != null)
                 messageText.SetText(message);
@@ -59,6 +62,28 @@ namespace NpcBaseModule
 
             var buttonText = hasNextLine ? continueButtonText : endButtonText;
             CreateButton(buttonText, -1);
+        }
+
+        public void RenderOptions(string npcName, string message, IReadOnlyList<string> options)
+        {
+            Show();
+
+            if (npcNameText != null)
+                npcNameText.SetText(npcName);
+
+            if (relationshipText != null)
+                relationshipText.gameObject.SetActive(false);
+
+            if (messageText != null)
+                messageText.SetText(message);
+
+            ClearButtons();
+
+            if (options == null)
+                return;
+
+            for (var i = 0; i < options.Count; i++)
+                CreateButton(options[i], i);
         }
 
         public void Show()

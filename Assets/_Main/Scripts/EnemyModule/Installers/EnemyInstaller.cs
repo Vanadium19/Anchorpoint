@@ -67,6 +67,7 @@ namespace EnemyModule
                 .NonLazy();
 
             Container.Bind<Blackboard>().AsSingle();
+            Container.Bind<EnemyTargetSelector>().AsSingle();
         }
     }
 }
