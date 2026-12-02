@@ -150,10 +150,14 @@ namespace WeaponModule
             var contact = collision.GetContact(0);
             var entity = collision.gameObject.GetComponentInParent<IEntity>();
 
-            if (entity != null && entity.TryGet<IDamageable>(out var damageable))
+            if (entity != null)
             {
                 var force = transform.forward * 10f;
-                damageable.TakeDamage(_damage, contact.point, force);
+
+                if (entity.TryGet<IAttackerAwareDamageable>(out var attackerAwareDamageable))
+                    attackerAwareDamageable.TakeDamage(_damage, _owner, contact.point, force);
+                else if (entity.TryGet<IDamageable>(out var damageable))
+                    damageable.TakeDamage(_damage, contact.point, force);
             }
 
             PlayHitEffect(contact);

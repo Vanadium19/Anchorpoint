@@ -20,7 +20,7 @@ namespace EnemyModule
         private readonly IHealthComponent _health;
         private readonly IPathMoveComponent _movement;
         private readonly ITargetRotationComponent _rotation;
-        private readonly ILineOfSightComponent _lineOfSight;
+        private readonly EnemyTargetSelector _targetSelector;
 
         private Transform _player;
 
@@ -44,7 +44,7 @@ namespace EnemyModule
             Blackboard blackboard,
             IPathMoveComponent movement,
             ITargetRotationComponent rotation,
-            ILineOfSightComponent lineOfSight,
+            EnemyTargetSelector targetSelector,
             Transform[] patrolPoints)
         {
             _config = config;
@@ -54,7 +54,7 @@ namespace EnemyModule
             _blackboard = blackboard;
             _movement = movement;
             _rotation = rotation;
-            _lineOfSight = lineOfSight;
+            _targetSelector = targetSelector;
             _patrolPoints = patrolPoints ?? Array.Empty<Transform>();
         }
 
@@ -62,6 +62,7 @@ namespace EnemyModule
         {
             _player ??= _playerProvider.Get<Transform>();
             _blackboard.DeleteValue<Vector3>(BlackboardTag.TargetPosition);
+            _blackboard.DeleteObject(BlackboardTag.TargetTransform);
 
             _health.DamageTaken += OnDamageTaken;
 
@@ -148,27 +149,22 @@ namespace EnemyModule
                 _hasLookTarget = false;
         }
 
-        public bool TrySpotPlayer()
+        public bool TrySpotTarget()
         {
-            if (_isAlertedByDamage && _blackboard.HasValue<Vector3>(BlackboardTag.TargetPosition))
+            if (_targetSelector.TryGetVisibleTarget(
+                    _transform,
+                    _config.SightDistance,
+                    _config.ViewAngle,
+                    out var target,
+                    out var targetPosition))
+            {
+                _blackboard.SetValue(BlackboardTag.TargetPosition, targetPosition);
+                _blackboard.SetObject(BlackboardTag.TargetTransform, target);
                 return true;
+            }
 
-            _player ??= _playerProvider.Get<Transform>();
-
-            if (_player == null)
-                return false;
-
-            var canSeePlayer = _lineOfSight.CheckLineOfSight(_player,
-                _config.SightDistance,
-                _config.ViewAngle,
-                _config.ViewMask,
-                out var targetPosition);
-
-            if (!canSeePlayer)
-                return false;
-
-            _blackboard.SetValue(BlackboardTag.TargetPosition, targetPosition);
-            return true;
+            return _isAlertedByDamage &&
+                   _blackboard.HasValue<Vector3>(BlackboardTag.TargetPosition);
         }
 
         private void MoveToCurrentPoint()
@@ -190,6 +186,7 @@ namespace EnemyModule
                 return;
 
             _blackboard.SetValue(BlackboardTag.TargetPosition, _player.position);
+            _blackboard.SetObject(BlackboardTag.TargetTransform, _player);
             _isAlertedByDamage = true;
         }
     }

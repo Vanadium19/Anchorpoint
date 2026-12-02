@@ -34,6 +34,9 @@ MonoBehaviour:
         rid: 3583316307384991744
     - runInParallel: 0
       action:
+        rid: 8404266696981610598
+    - runInParallel: 0
+      action:
         rid: 1588243574894362624
     - runInParallel: 1
       action:
@@ -59,6 +62,9 @@ MonoBehaviour:
     - runInParallel: 0
       action:
         rid: 3583316309664595980
+    - runInParallel: 0
+      action:
+        rid: 8404266696981610599
     - runInParallel: 0
       action:
         rid: 3583316309664595977
@@ -145,3 +151,11 @@ MonoBehaviour:
       data:
         localizationKey: randomEvents.raid.ended
         durationSeconds: 4
+    - rid: 8404266696981610598
+      type: {class: SetSettlersRaidShelterStateActionAsset, ns: RandomEventsModule, asm: RandomEventsModule}
+      data:
+        isSheltering: 1
+    - rid: 8404266696981610599
+      type: {class: SetSettlersRaidShelterStateActionAsset, ns: RandomEventsModule, asm: RandomEventsModule}
+      data:
+        isSheltering: 0

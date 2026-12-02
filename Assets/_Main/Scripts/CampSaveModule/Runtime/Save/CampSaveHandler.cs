@@ -15,6 +15,7 @@ namespace CampSaveModule
         private readonly WorkbenchSaveable _workbenchSaveable;
         private readonly DeathLootSaveable _deathLootSaveable;
         private readonly IDeathLootSpawner _deathLootSpawner;
+        private readonly SettlersModule.SettlerResidentSaveable _settlerResidentSaveable;
 
         public CampSaveHandler(
             [Inject(Id = GameSaveLoaderIds.Game)] IGameSaveLoader gameSaveLoader,
@@ -23,7 +24,8 @@ namespace CampSaveModule
             BuffSaveable buffSaveable,
             WorkbenchSaveable workbenchSaveable,
             DeathLootSaveable deathLootSaveable,
-            IDeathLootSpawner deathLootSpawner)
+            IDeathLootSpawner deathLootSpawner,
+            SettlersModule.SettlerResidentSaveable settlerResidentSaveable)
         {
             _gameSaveLoader = gameSaveLoader;
             _campSaveable = campSaveable;
@@ -32,6 +34,7 @@ namespace CampSaveModule
             _workbenchSaveable = workbenchSaveable;
             _deathLootSaveable = deathLootSaveable;
             _deathLootSpawner = deathLootSpawner;
+            _settlerResidentSaveable = settlerResidentSaveable;
         }
 
         public void Initialize()
@@ -41,6 +44,10 @@ namespace CampSaveModule
             _gameSaveLoader.RegisterSaveable(_buffSaveable);
             _gameSaveLoader.RegisterSaveable(_workbenchSaveable);
             _gameSaveLoader.RegisterSaveable(_deathLootSaveable);
+
+            // Register after CampSaveable: it restores BaseLevelService before resident limits are evaluated.
+            _gameSaveLoader.RegisterSaveable(_settlerResidentSaveable);
+
             _gameSaveLoader.Load();
             _deathLootSpawner.SpawnStoredPiles();
         }
@@ -50,9 +57,9 @@ namespace CampSaveModule
             _gameSaveLoader.UnregisterSaveable(_campSaveable);
             _gameSaveLoader.UnregisterSaveable(_inventorySaveable);
             _gameSaveLoader.UnregisterSaveable(_buffSaveable);
-
             _gameSaveLoader.UnregisterSaveable(_workbenchSaveable);
             _gameSaveLoader.UnregisterSaveable(_deathLootSaveable);
+            _gameSaveLoader.UnregisterSaveable(_settlerResidentSaveable);
         }
     }
 }

@@ -11,6 +11,6 @@ namespace EnemyModule
             _patrolState = patrolState;
         }
 
-        public override bool CanPerform() => _patrolState.TrySpotPlayer();
+        public override bool CanPerform() => _patrolState.TrySpotTarget();
     }
 }

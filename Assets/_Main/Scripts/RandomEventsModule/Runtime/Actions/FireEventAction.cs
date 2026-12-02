@@ -7,6 +7,7 @@ using Cysharp.Threading.Tasks;
 using InputModule;
 using PlayerModule;
 using UnityEngine;
+using UnityEngine.AI;
 using UtilsModule;
 using VFXModule;
 using Object = UnityEngine.Object;
@@ -16,6 +17,9 @@ namespace RandomEventsModule
     /// <summary>Ignites a random building, spreads the fire to nearby buildings over time, and lets the player extinguish one by holding the interact button next to it.</summary>
     public class FireEventAction : RandomEventActionBase
     {
+        // Extra clearance around the visible building bounds keeps residents outside the fire area.
+        private const float FireObstacleSafetyMargin = 1.25f;
+
         private readonly IBuildingRegistry _registry;
         private readonly IRandomEventClock _clock;
         private readonly IEffectsService _effects;
@@ -154,6 +158,7 @@ namespace RandomEventsModule
             var scale = worldBounds.size;
             scale.y = 1.0f;
             state.Bounds = worldBounds;
+            state.NavigationObstacle = CreateFireNavigationObstacle(worldBounds);
 
             if (_audioSystem.PlayEvent(_burningAudioEventId, position, out var burningSound))
                 state.BurningSound = burningSound;
@@ -161,6 +166,23 @@ namespace RandomEventsModule
             _burning[building] = state;
             state.Effect = _effects.Fire(EffectId.Fire, building.transform.position, Quaternion.identity, building.transform, scale);
             _audioSystem.PlayEvent(_ignitionAudioEventId, position);
+        }
+
+        private static NavMeshObstacle CreateFireNavigationObstacle(Bounds bounds)
+        {
+            var obstacleObject = new GameObject("FireNavMeshObstacle");
+            obstacleObject.transform.position = bounds.center;
+
+            var obstacle = obstacleObject.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.size = new Vector3(
+                Mathf.Max(1f, bounds.size.x + FireObstacleSafetyMargin * 2f),
+                Mathf.Max(2f, bounds.size.y + 2f),
+                Mathf.Max(1f, bounds.size.z + FireObstacleSafetyMargin * 2f));
+            obstacle.carving = true;
+            obstacle.carveOnlyStationary = true;
+
+            return obstacle;
         }
 
         private static Bounds GetWorldBounds(BuildingView building)
@@ -250,6 +272,13 @@ namespace RandomEventsModule
 
             state.BurningSound.Stop();
             state.BurningSound.Dispose();
+
+            if (state.NavigationObstacle != null)
+            {
+                state.NavigationObstacle.enabled = false;
+                Object.Destroy(state.NavigationObstacle.gameObject);
+                state.NavigationObstacle = null;
+            }
         }
 
         private void UpdateHud(BuildingView nearestInRange, BurningState state)
@@ -269,6 +298,7 @@ namespace RandomEventsModule
             public IEffectHandle Effect;
             public AudioEventHandle BurningSound;
             public Bounds Bounds;
+            public NavMeshObstacle NavigationObstacle;
             public float ExtinguishProgress;
         }
     }

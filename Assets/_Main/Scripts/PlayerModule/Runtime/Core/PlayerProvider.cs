@@ -1,9 +1,10 @@
+using ComponentsModule;
 using UnityEngine;
 using Zenject;
 
 namespace PlayerModule
 {
-    public class PlayerProvider : MonoBehaviour
+    public class PlayerProvider : MonoBehaviour, IPlayerOwned
     {
         [SerializeField] private GameObjectContext context;
 

@@ -1,6 +1,5 @@
 using ComponentsModule;
 using FSMModule;
-using PlayerModule;
 using UnityEngine;
 
 namespace EnemyModule
@@ -10,33 +9,27 @@ namespace EnemyModule
         private readonly EnemyConfig _config;
         private readonly Transform _transform;
 
-        private readonly PlayerProvider _playerProvider;
+        private readonly EnemyTargetSelector _targetSelector;
         private readonly Blackboard _blackboard;
 
         private readonly IPathMoveComponent _movement;
-        private readonly ILineOfSightComponent _lineOfSight;
-
-        private Transform _player;
         private float _chaseTimer;
 
         public ChaseState(EnemyConfig config,
             Transform transform,
-            PlayerProvider playerProvider,
+            EnemyTargetSelector targetSelector,
             Blackboard blackboard,
-            IPathMoveComponent movement,
-            ILineOfSightComponent lineOfSight)
+            IPathMoveComponent movement)
         {
             _config = config;
             _transform = transform;
-            _playerProvider = playerProvider;
+            _targetSelector = targetSelector;
             _blackboard = blackboard;
             _movement = movement;
-            _lineOfSight = lineOfSight;
         }
 
         public void OnEnter()
         {
-            _player ??= _playerProvider.Get<Transform>();
             _chaseTimer = _config.MemoryTime;
 
             if (_blackboard.TryGetValue(BlackboardTag.TargetPosition, out Vector3 targetPosition))
@@ -47,14 +40,14 @@ namespace EnemyModule
 
         public void OnUpdate(float deltaTime)
         {
-            var canSeePlayer = TryUpdateVisibleTarget(out _);
+            var canSeeTarget = TryUpdateVisibleTarget(out _);
 
             if (_blackboard.TryGetValue(BlackboardTag.TargetPosition, out Vector3 targetPosition))
                 _movement.MoveTo(targetPosition);
             else
                 _movement.Stop();
 
-            if (canSeePlayer)
+            if (canSeeTarget)
                 return;
 
             if (!HasReachedLastKnownPosition())
@@ -77,18 +70,18 @@ namespace EnemyModule
 
         private bool TryUpdateVisibleTarget(out Vector3 targetPosition)
         {
-            _player ??= _playerProvider.Get<Transform>();
             targetPosition = default;
 
-            if (_player == null)
-                return false;
-
-            var canSeePlayer = _lineOfSight.CheckLineOfSight(_player, _config.SightDistance, _config.ViewAngle, _config.ViewMask, out targetPosition);
-
-            if (!canSeePlayer)
+            if (!_targetSelector.TryGetVisibleTarget(
+                    _transform,
+                    _config.SightDistance,
+                    _config.ViewAngle,
+                    out var target,
+                    out targetPosition))
                 return false;
 
             _blackboard.SetValue(BlackboardTag.TargetPosition, targetPosition);
+            _blackboard.SetObject(BlackboardTag.TargetTransform, target);
             _chaseTimer = _config.MemoryTime;
             return true;
         }

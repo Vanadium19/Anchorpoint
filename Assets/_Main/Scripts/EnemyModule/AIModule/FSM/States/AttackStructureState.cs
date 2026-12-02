@@ -1,6 +1,5 @@
 using ComponentsModule;
 using FSMModule;
-using PlayerModule;
 using UnityEngine;
 using Zenject;
 
@@ -19,16 +18,14 @@ namespace EnemyModule
         private readonly EnemyConfig _config;
         private readonly Transform _transform;
 
-        private readonly PlayerProvider _playerProvider;
+        private readonly EnemyTargetSelector _targetSelector;
         private readonly Blackboard _blackboard;
         private readonly IRangedAttackComponent _attack;
 
         private readonly IPathMoveComponent _movement;
         private readonly ITargetRotationComponent _rotation;
-        private readonly ILineOfSightComponent _lineOfSight;
         private readonly IStructureTargetSource _structureTargets;
 
-        private Transform _player;
         private IStructureTarget _target;
         private float _nextAttackTime;
         private bool _isReloading;
@@ -36,22 +33,20 @@ namespace EnemyModule
 
         public AttackStructureState(EnemyConfig config,
             Transform transform,
-            PlayerProvider playerProvider,
+            EnemyTargetSelector targetSelector,
             Blackboard blackboard,
             IRangedAttackComponent attack,
             IPathMoveComponent movement,
             ITargetRotationComponent rotation,
-            ILineOfSightComponent lineOfSight,
             [InjectOptional] IStructureTargetSource structureTargets)
         {
             _config = config;
             _transform = transform;
-            _playerProvider = playerProvider;
+            _targetSelector = targetSelector;
             _blackboard = blackboard;
             _attack = attack;
             _movement = movement;
             _rotation = rotation;
-            _lineOfSight = lineOfSight;
             _structureTargets = structureTargets;
         }
 
@@ -60,8 +55,6 @@ namespace EnemyModule
         /// </summary>
         public void OnEnter()
         {
-            _player ??= _playerProvider.Get<Transform>();
-
             TryAcquireTarget();
         }
 
@@ -131,30 +124,24 @@ namespace EnemyModule
         /// cone would miss a player standing right next to it; a close-range omnidirectional check
         /// (<see cref="EnemyConfig.CloseRangeNoticeDistance"/>) catches that case regardless of facing.
         /// </remarks>
-        public bool TrySpotPlayer()
+        public bool TrySpotTarget()
         {
-            _player ??= _playerProvider.Get<Transform>();
-
-            if (_player == null)
-                return false;
-
-            var canSeePlayer = _lineOfSight.CheckLineOfSight(_player,
-                _config.SightDistance,
-                _config.ViewAngle,
-                _config.ViewMask,
-                out var targetPosition);
-
-            if (!canSeePlayer)
-                canSeePlayer = _lineOfSight.CheckLineOfSight(_player,
+            if (!_targetSelector.TryGetVisibleTarget(
+                    _transform,
+                    _config.SightDistance,
+                    _config.ViewAngle,
+                    out var target,
+                    out var targetPosition) &&
+                !_targetSelector.TryGetVisibleTarget(
+                    _transform,
                     _config.CloseRangeNoticeDistance,
                     FullCircleAngle,
-                    _config.ViewMask,
-                    out targetPosition);
-
-            if (!canSeePlayer)
+                    out target,
+                    out targetPosition))
                 return false;
 
             _blackboard.SetValue(BlackboardTag.TargetPosition, targetPosition);
+            _blackboard.SetObject(BlackboardTag.TargetTransform, target);
 
             return true;
         }

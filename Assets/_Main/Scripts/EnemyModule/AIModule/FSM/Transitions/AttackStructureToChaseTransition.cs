@@ -11,6 +11,6 @@ namespace EnemyModule
             _attackStructureState = attackStructureState;
         }
 
-        public override bool CanPerform() => _attackStructureState.TrySpotPlayer();
+        public override bool CanPerform() => _attackStructureState.TrySpotTarget();
     }
 }

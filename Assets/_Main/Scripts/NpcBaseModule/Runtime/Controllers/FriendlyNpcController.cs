@@ -19,6 +19,7 @@ namespace NpcBaseModule
         private float _waitTimer;
         private Vector3 _currentDestination;
         private bool _hasDestination;
+        private bool _isSheltering;
 
         private int _relationshipLevel;
         private int _currentDialogueLineIndex;
@@ -29,6 +30,8 @@ namespace NpcBaseModule
             _view = view;
             _state = FriendlyNpcState.Patrolling;
         }
+
+        public bool IsSheltering => _isSheltering;
 
         public void Initialize()
         {
@@ -45,7 +48,7 @@ namespace NpcBaseModule
 
         public void OnInteract(Transform player)
         {
-            if (player == null)
+            if (player == null || _isSheltering)
                 return;
 
             if (_state == FriendlyNpcState.Responding)
@@ -62,6 +65,12 @@ namespace NpcBaseModule
 
             UpdateAnimator();
 
+            if (_isSheltering)
+            {
+                TickShelter();
+                return;
+            }
+
             switch (_state)
             {
                 case FriendlyNpcState.Patrolling:
@@ -74,6 +83,108 @@ namespace NpcBaseModule
 
                 default:
                     return;
+            }
+        }
+
+        public void BeginRaidShelter(Transform[] shelterPoints, float sampleRadius, float stoppingDistance)
+        {
+            if (_isSheltering)
+                return;
+
+            _isSheltering = true;
+            _player = null;
+            _view.DialoguePresenter?.Close();
+            HideText();
+            _state = FriendlyNpcState.Patrolling;
+            _hasDestination = false;
+            _waitTimer = 0f;
+
+            var agent = _view.Agent;
+
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+            {
+                Debug.LogWarning($"Friendly NPC '{_view.DisplayName}' cannot reach a raid shelter because its NavMeshAgent is unavailable.");
+                return;
+            }
+
+            agent.isStopped = true;
+            agent.ResetPath();
+
+            if (shelterPoints == null || shelterPoints.Length == 0)
+            {
+                Debug.LogWarning($"Friendly NPC '{_view.DisplayName}' has no raid shelter points assigned.");
+                return;
+            }
+
+            var startIndex = Random.Range(0, shelterPoints.Length);
+
+            for (var offset = 0; offset < shelterPoints.Length; offset++)
+            {
+                var shelterPoint = shelterPoints[(startIndex + offset) % shelterPoints.Length];
+
+                if (shelterPoint == null ||
+                    !NavMesh.SamplePosition(shelterPoint.position, out var hit, Mathf.Max(0.1f, sampleRadius), agent.areaMask))
+                    continue;
+
+                agent.stoppingDistance = Mathf.Max(0.1f, stoppingDistance);
+                agent.isStopped = false;
+
+                if (!agent.SetDestination(hit.position))
+                {
+                    agent.isStopped = true;
+                    agent.ResetPath();
+                    continue;
+                }
+
+                _currentDestination = hit.position;
+                _hasDestination = true;
+                return;
+            }
+
+            agent.isStopped = true;
+            Debug.LogWarning($"Friendly NPC '{_view.DisplayName}' could not find a reachable NavMesh raid shelter.");
+        }
+
+        public void EndRaidShelter()
+        {
+            if (!_isSheltering)
+                return;
+
+            _isSheltering = false;
+            _hasDestination = false;
+            _waitTimer = 0f;
+
+            var agent = _view.Agent;
+
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = false;
+                agent.ResetPath();
+            }
+
+            _state = FriendlyNpcState.Patrolling;
+            StartPatrol(forceNewPoint: true);
+        }
+
+        private void TickShelter()
+        {
+            var agent = _view.Agent;
+
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh || !_hasDestination)
+                return;
+
+            if (agent.pathPending)
+                return;
+
+            var remainingDistanceThreshold = Mathf.Max(agent.stoppingDistance, MinRemainingDistance);
+
+            if (!agent.hasPath ||
+                agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+                agent.remainingDistance <= remainingDistanceThreshold)
+            {
+                _hasDestination = false;
+                agent.isStopped = true;
+                agent.ResetPath();
             }
         }
 

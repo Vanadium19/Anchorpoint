@@ -28,6 +28,7 @@ namespace NpcBaseModule
         public string DisplayName => settings != null ? settings.NpcName : string.Empty;
 
         public string HintKey => InteractionHintKeys.Talk;
+        public bool IsSheltering => _controller != null && _controller.IsSheltering;
 
         private void Awake()
         {
@@ -38,9 +39,19 @@ namespace NpcBaseModule
 
         public void SetController(FriendlyNpcController controller) => _controller = controller;
 
+        public void BeginRaidShelter(Transform[] shelterPoints, float sampleRadius, float stoppingDistance)
+        {
+            _controller?.BeginRaidShelter(shelterPoints, sampleRadius, stoppingDistance);
+        }
+
+        public void EndRaidShelter()
+        {
+            _controller?.EndRaidShelter();
+        }
+
         public bool CanInteract(Transform interactor)
         {
-            if (interactor == null)
+            if (interactor == null || IsSheltering)
                 return false;
 
             Vector3 interactorPosition = interactor.position;

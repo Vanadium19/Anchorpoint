@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NpcBaseModule
 {
-    public sealed class DialogueCameraFocus : MonoBehaviour
+    public sealed class DialogueCameraFocus : MonoBehaviour, IDialogueCameraFocus
     {
         private const float MinDirectionSqrMagnitude = 0.0001f;
 
@@ -80,8 +80,7 @@ namespace NpcBaseModule
             playerRoot.rotation = Quaternion.RotateTowards(
                 playerRoot.rotation,
                 targetRotation,
-                focusSpeed * Time.deltaTime
-            );
+                focusSpeed * Time.deltaTime);
         }
 
         private void RotateCameraToTarget(Vector3 targetPosition)
@@ -104,8 +103,7 @@ namespace NpcBaseModule
             cameraTransform.localRotation = Quaternion.RotateTowards(
                 cameraTransform.localRotation,
                 targetRotation,
-                focusSpeed * Time.deltaTime
-            );
+                focusSpeed * Time.deltaTime);
         }
     }
 }
