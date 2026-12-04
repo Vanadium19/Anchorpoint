@@ -28,6 +28,9 @@ namespace MenuModule
 
         public void Tick()
         {
+            if (_inputService.IsModalUIOpen)
+                return;
+
             if (!_inputMap.IsPausePressed)
                 return;
 

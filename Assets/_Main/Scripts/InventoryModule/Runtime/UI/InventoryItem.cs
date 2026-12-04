@@ -38,6 +38,7 @@ namespace InventoryModule
 
         private Vector2 _stackTextOriginalPos;
         private bool _stackTextPosInitialized;
+        private readonly Vector3[] _stackTextCorners = new Vector3[4];
         private float _borderMultiplier = -1f;
         private RectTransform _slotDecorationRect;
         private bool _isHovered;
@@ -602,17 +603,37 @@ namespace InventoryModule
 
             var textRT = stackText.rectTransform;
 
-            if (base.localIsRotated)
-            {
-                float offset = 50f * Item.ItemDataSo.Height;
-                textRT.localRotation = Quaternion.Euler(0, 0, 90f);
-                textRT.anchoredPosition = _stackTextOriginalPos + new Vector2(0, offset);
-            }
-            else
+            if (!base.localIsRotated)
             {
                 textRT.localRotation = Quaternion.identity;
                 textRT.anchoredPosition = _stackTextOriginalPos;
+                return;
             }
+
+            rectTransform.GetWorldCorners(_stackTextCorners);
+
+            var maxX = float.MinValue;
+            var minY = float.MaxValue;
+
+            foreach (var corner in _stackTextCorners)
+            {
+                if (corner.x > maxX)
+                    maxX = corner.x;
+
+                if (corner.y < minY)
+                    minY = corner.y;
+            }
+
+            var canvas = GetComponentInParent<Canvas>();
+            var scale = canvas != null && canvas.scaleFactor > 0f ? canvas.scaleFactor : 1f;
+            var insetX = Mathf.Abs(_stackTextOriginalPos.x) * scale;
+            var insetY = _stackTextOriginalPos.y * scale;
+            var worldPosition = textRT.position;
+            worldPosition.x = maxX - insetX;
+            worldPosition.y = minY + insetY;
+
+            textRT.position = worldPosition;
+            textRT.rotation = Quaternion.identity;
         }
     }
 }

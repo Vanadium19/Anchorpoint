@@ -83,6 +83,13 @@ namespace InventoryModule
             Container.BindInterfacesAndSelfTo<ContainerGridFactory>()
                 .AsSingle();
 
+            Container.BindInterfacesAndSelfTo<SearchSpeedProvider>()
+                .AsSingle();
+
+            Container.BindInterfacesAndSelfTo<SearchService>()
+                .AsSingle()
+                .NonLazy();
+
             Container.Bind<IContextActionService>()
                 .To<ContextActionService>()
                 .AsSingle();
@@ -109,6 +116,10 @@ namespace InventoryModule
 
             Container.BindInterfacesTo<BuildingContainerHandler>()
                 .AsSingle();
+
+            Container.BindInterfacesTo<SearchWindowHandler>()
+                .AsSingle()
+                .NonLazy();
 
             Container.Bind<LootViewFactory>()
                 .AsSingle();

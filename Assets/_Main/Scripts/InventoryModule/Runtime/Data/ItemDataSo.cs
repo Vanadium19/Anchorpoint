@@ -20,7 +20,8 @@ namespace InventoryModule
         [SerializeField] private string descriptionKey = "";
 
         [Header("Dimensions")]
-        [SerializeField] private DimensionsSo dimensionsSo;
+        [SerializeField, Min(1)] private int width = 1;
+        [SerializeField, Min(1)] private int height = 1;
 
         [Header("Equipment Type")]
         [SerializeField] private EquipmentSlotType equipmentSlotType = EquipmentSlotType.None;
@@ -45,6 +46,9 @@ namespace InventoryModule
         [SerializeField] private bool isDropable = true;
         [SerializeField] private LootItemView worldPrefab;
 
+        [Header("Search")]
+        [SerializeField, Min(0.05f)] private float searchDuration = 1f;
+
         [Header("Context Menu")]
         [SerializeField] private ContextActionPreset contextActionPreset;
 
@@ -65,13 +69,14 @@ namespace InventoryModule
         public bool CanRotate => canRotate;
         public bool IsDropable => isDropable;
         public LootItemView WorldPrefab => worldPrefab;
+        public float SearchDuration => searchDuration <= 0f ? 1f : searchDuration;
         public ContextActionPreset ContextActionPreset => contextActionPreset;
         public bool HasDurability => hasDurability;
         public int MaxDurability => maxDurability;
         public bool ShowDurability => showDurability;
         public UseEffectDataSo EffectData => effectData;
 
-        public int Width => dimensionsSo != null ? dimensionsSo.Width : 1;
-        public int Height => dimensionsSo != null ? dimensionsSo.Height : 1;
+        public int Width => width;
+        public int Height => height;
     }
 }

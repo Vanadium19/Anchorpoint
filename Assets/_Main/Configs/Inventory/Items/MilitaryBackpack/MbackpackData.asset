@@ -15,10 +15,11 @@ MonoBehaviour:
   displayName: Military backpack
   description: 
   icon: {fileID: -1530915760, guid: 4a83a1ac7787b204e93644061d4fd39b, type: 3}
-  rarity: {fileID: 11400000, guid: 809fec42e30b407d8472fe3b874fff83, type: 2}
+  rarity: {fileID: 11400000, guid: 2464c5a7f6ba4df08f513b2d9b1edf96, type: 2}
   nameKey: item_military_backpack
   descriptionKey: 
-  dimensionsSo: {fileID: 11400000, guid: ce4c11f083a56ae4888966d51035f9b1, type: 2}
+  width: 3
+  height: 6
   equipmentSlotType: 4
   isEquippable: 1
   isStackable: 0
@@ -32,4 +33,5 @@ MonoBehaviour:
   effectData: {fileID: 0}
   isDropable: 1
   worldPrefab: {fileID: 5889574711864732792, guid: 1ef7cc37dea0d9943b76c9b8fd12db4c, type: 3}
+  searchDuration: 3
   contextActionPreset: {fileID: 11400000, guid: 81c20552f56e2b7458b35c76d5e1e9ec, type: 2}

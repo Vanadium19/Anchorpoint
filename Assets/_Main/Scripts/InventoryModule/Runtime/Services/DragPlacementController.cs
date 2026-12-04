@@ -45,6 +45,8 @@ namespace InventoryModule
             _stackTargetItem = null;
             _currentDropZone = null;
             _currentIsValid = false;
+            _previousGrid = null;
+            _previousPosition = null;
 
             var equipmentSlot = originalParent?.GetComponent<EquipmentSlot>();
 
@@ -85,6 +87,10 @@ namespace InventoryModule
             }
 
             var newStackTarget = _uiInputHandler.GetStackTargetUnderMouse(view, view.Item);
+
+            if (newStackTarget != null && !IsPlacementAllowed(newStackTarget))
+                newStackTarget = null;
+
             if (newStackTarget != _stackTargetItem)
             {
                 ClearStackHighlight();
@@ -121,6 +127,7 @@ namespace InventoryModule
                     && _currentGridPos.y + currentH <= _currentTargetGrid.GridHeight;
 
                 var canPlace = fitsInGrid
+                    && IsPlacementAllowed(_currentTargetGrid)
                     && _currentTargetGrid.Grid.OverlapCheck(_currentGridPos.x, _currentGridPos.y, currentW, currentH, view.Item);
 
                 if (canPlace && view.Item.IsContainer)
@@ -134,6 +141,7 @@ namespace InventoryModule
                 _currentIsValid = canPlace;
 
                 var highlightValid = canPlace
+                    || CanInsertIntoContainer(view, _currentContainerTarget)
                     || (_stackTargetItem != null && view.Item.IsStackable);
 
                 _currentTargetGrid.ShowHighlight(_currentGridPos.x, _currentGridPos.y, currentW, currentH, highlightValid);
@@ -170,7 +178,7 @@ namespace InventoryModule
             if (view == null || view.Item == null)
                 return PlacementOutcome.Returned;
 
-            if (stackTarget != null && view.Item.IsStackable)
+            if (stackTarget != null && view.Item.IsStackable && IsPlacementAllowed(stackTarget))
                 if (TryStackToTarget(view, stackTarget))
                     return PlacementOutcome.StackedPartially;
 
@@ -222,7 +230,6 @@ namespace InventoryModule
                         _previousGrid = view.Item.CurrentGrid;
                         _previousPosition = view.Item.Position;
 
-                        view.Item.RemoveItselfFromLocation();
                         GridResponse response = containerMetadata.PlaceItemInInventory(view.Item);
 
                         if (response == GridResponse.Inserted)
@@ -240,7 +247,7 @@ namespace InventoryModule
                 }
             }
 
-            if (_currentTargetGrid != null && _currentIsValid)
+            if (_currentTargetGrid != null && _currentIsValid && IsPlacementAllowed(_currentTargetGrid))
             {
                 if (view.Item.IsContainer)
                 {
@@ -363,7 +370,7 @@ namespace InventoryModule
 
             view.ReparentTo(view.DragParent);
 
-            if (_previousGrid != null && _previousPosition != null)
+            if (view.Item.CurrentGrid == null && _previousGrid != null && _previousPosition != null)
             {
                 _previousGrid.PlaceItem(view.Item, _previousPosition.X, _previousPosition.Y);
 
@@ -456,6 +463,42 @@ namespace InventoryModule
                 _stackTargetItem.SetStackHighlight(false);
 
             _stackTargetItem = null;
+        }
+
+        private static bool IsPlacementAllowed(Component target)
+        {
+            if (target == null)
+                return true;
+
+            var gate = target.GetComponentInParent<IItemPlacementGate>();
+
+            return gate == null || gate.CanPlaceItems;
+        }
+
+        private bool CanInsertIntoContainer(InventoryItem view, InventoryItem containerTarget)
+        {
+            if (view == null || view.Item == null || containerTarget == null || containerTarget == view)
+                return false;
+
+            if (containerTarget.Item == null || !containerTarget.Item.IsContainer)
+                return false;
+
+            var targetMetadata = containerTarget.Item.GetMetadata<ContainerMetadata>();
+
+            if (targetMetadata == null || !targetMetadata.CanFitItem(view.Item))
+                return false;
+
+            if (!view.Item.IsContainer)
+                return true;
+
+            var draggedMetadata = view.Item.GetMetadata<ContainerMetadata>();
+
+            if (draggedMetadata == null)
+                return true;
+
+            var targetGrid = targetMetadata.Inventories.Count > 0 ? targetMetadata.Inventories[0] : null;
+
+            return !draggedMetadata.IsInsertingInsideYourself(targetGrid);
         }
 
         private (int width, int height) GetCurrentDimensions(InventoryItem view)

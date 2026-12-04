@@ -12,6 +12,7 @@
 - [EvacuationModule](../Scripts/EvacuationModule/Docs/README.md)
 - [GameCycleModule](../Scripts/GameCycleModule/Docs/README.md)
 - [InventoryModule](../Scripts/InventoryModule/Docs/README.md)
+- [LootContainerModule](../Scripts/LootContainerModule/Docs/README.md)
 - [MenuModule](../Scripts/MenuModule/Docs/README.md)
 - [NpcBaseModule](../Scripts/NpcBaseModule/Docs/README.md)
 - [PlayerModule](../Scripts/PlayerModule/Docs/README.md)

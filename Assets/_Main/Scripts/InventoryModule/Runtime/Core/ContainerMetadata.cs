@@ -101,6 +101,20 @@ namespace InventoryModule
             return GridResponse.InventoryFull;
         }
 
+        public bool CanFitItem(ItemTable item)
+        {
+            if (item == null || Inventories.Count == 0)
+                return false;
+
+            foreach (var gridTable in Inventories)
+            {
+                if (gridTable.CanPlaceItemAnyDirection(item))
+                    return true;
+            }
+
+            return false;
+        }
+
         public override void Initialize(ItemTable itemTable)
         {
             base.Initialize(itemTable);

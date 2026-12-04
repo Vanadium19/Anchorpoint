@@ -27,6 +27,7 @@ namespace InventoryModule
         public int GridWidth => gridWidth;
         public int GridHeight => gridHeight;
         public float TileSize => tileSize;
+        public float LineThickness => _style != null ? _style.LineThickness : 1f;
 
         private bool _gridDrawn;
         private Vector2Int _drawnGridSize;
