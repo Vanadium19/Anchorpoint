@@ -32,6 +32,7 @@ namespace InventoryModule
         private IContextActionService _contextActionService;
         private IContainerWindowService _windowService;
         private IContextMenuStateService _menuStateService;
+        private IQuickMoveService _quickMoveService;
         private DiContainer _diContainer;
         private DragPlacementController _placementController;
         private ContextMenuPresenter _contextMenu;
@@ -49,12 +50,14 @@ namespace InventoryModule
             IContextActionService contextActionService,
             IContainerWindowService windowService,
             IContextMenuStateService menuStateService,
+            IQuickMoveService quickMoveService,
             DiContainer container)
         {
             _placementController = placementController;
             _contextActionService = contextActionService;
             _windowService = windowService;
             _menuStateService = menuStateService;
+            _quickMoveService = quickMoveService;
             _diContainer = container;
         }
 
@@ -131,6 +134,15 @@ namespace InventoryModule
 
             if (Item == null)
                 return;
+
+            if (eventData.button == PointerEventData.InputButton.Left
+                && eventData.clickCount == 1
+                && InputMap != null
+                && InputMap.IsControlHeld)
+            {
+                _quickMoveService?.TryQuickAction(Item);
+                return;
+            }
 
             if (eventData.button == PointerEventData.InputButton.Right)
                 ShowContextMenu(eventData.position);

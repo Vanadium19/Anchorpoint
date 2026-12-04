@@ -80,6 +80,9 @@ namespace InventoryModule
             Container.Bind<DragPlacementController>()
                 .AsSingle();
 
+            Container.BindInterfacesTo<QuickMoveService>()
+                .AsSingle();
+
             Container.BindInterfacesAndSelfTo<ContainerGridFactory>()
                 .AsSingle();
 

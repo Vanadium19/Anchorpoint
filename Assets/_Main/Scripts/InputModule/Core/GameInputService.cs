@@ -106,6 +106,9 @@ namespace InputModule
         public bool IsSplitPressed => _actions.Global.SplitStack.IsPressed();
         public bool IsPausePressed => _pauseConsumedFrame != Time.frameCount &&
                                       _actions.Global.Escape.WasPressedThisFrame();
+
+        public bool IsControlHeld =>
+            Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         
         public bool IsBuildPressed => _actions.Player.Build.WasPressedThisFrame() ||
                                 _actions.Build.Build.WasPressedThisFrame();

@@ -37,3 +37,7 @@
 
 - [AudioModule: интеграция приложения](../Scripts/AudioModule/Docs/README.md)
 - [AudioModule: переиспользуемое ядро](../../Plugins/AudioModule/Docs/README.md)
+
+## Инструменты
+
+- [ItemIconModule](../Scripts/ItemIconModule/Docs/README.md)

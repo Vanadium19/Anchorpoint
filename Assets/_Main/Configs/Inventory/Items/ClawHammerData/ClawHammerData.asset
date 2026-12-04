@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: InventoryModule::InventoryModule.ItemDataSo
   displayName: Claw Hammer
   description: 
-  icon: {fileID: 0}
-  rarity: {fileID: 11400000, guid: 2464c5a7f6ba4df08f513b2d9b1edf96, type: 2}
+  icon: {fileID: 21300000, guid: e2236d7abbd812b4c8ce27c5c3da4d8b, type: 3}
+  rarity: {fileID: 11400000, guid: 7ba82ad6dbe74c13a949ab027217b321, type: 2}
   nameKey: item_claw_hammer
   descriptionKey: 
   width: 1
@@ -33,4 +33,5 @@ MonoBehaviour:
   effectData: {fileID: 0}
   isDropable: 1
   worldPrefab: {fileID: 5015914836532907907, guid: 64b9c6e88c130444c9206cb051036dcc, type: 3}
+  searchDuration: 1
   contextActionPreset: {fileID: 11400000, guid: 81c20552f56e2b7458b35c76d5e1e9ec, type: 2}
