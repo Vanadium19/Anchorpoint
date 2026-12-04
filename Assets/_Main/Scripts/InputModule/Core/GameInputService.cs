@@ -9,9 +9,12 @@ namespace InputModule
         private readonly InputSystem_Actions _actions;
         private bool _isBuildMode;
         private bool _isUIMode;
+        private bool _isModalUIOpen;
+        private int _pauseConsumedFrame = -1;
 
         public bool IsBuildMode => _isBuildMode;
         public bool IsUIMode => _isUIMode;
+        public bool IsModalUIOpen => _isModalUIOpen;
 
         public GameInputService()
         {
@@ -68,6 +71,20 @@ namespace InputModule
             }
         }
 
+        public void SetModalUIOpen(bool isOpen) => _isModalUIOpen = isOpen;
+
+        public bool TryConsumePause()
+        {
+            if (_pauseConsumedFrame == Time.frameCount)
+                return false;
+
+            if (!_actions.Global.Escape.WasPressedThisFrame())
+                return false;
+
+            _pauseConsumedFrame = Time.frameCount;
+            return true;
+        }
+
         public Vector2 MoveInput => _actions.Player.Move.ReadValue<Vector2>();
         public Vector2 LookInput => _actions.Player.Look.ReadValue<Vector2>();
         public bool IsJumpPressed => _actions.Player.Jump.WasPressedThisFrame();
@@ -87,7 +104,11 @@ namespace InputModule
         public bool IsInventoryPressed => _actions.Global.ToggleInventory.WasPressedThisFrame();
         public bool IsRotatePressed => _actions.Global.RotateItem.WasPressedThisFrame();
         public bool IsSplitPressed => _actions.Global.SplitStack.IsPressed();
-        public bool IsPausePressed => _actions.Global.Escape.WasPressedThisFrame();
+        public bool IsPausePressed => _pauseConsumedFrame != Time.frameCount &&
+                                      _actions.Global.Escape.WasPressedThisFrame();
+
+        public bool IsControlHeld =>
+            Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         
         public bool IsBuildPressed => _actions.Player.Build.WasPressedThisFrame() ||
                                 _actions.Build.Build.WasPressedThisFrame();
@@ -149,6 +170,8 @@ namespace InputModule
         {
             _isUIMode = false;
             _isBuildMode = false;
+            _isModalUIOpen = false;
+            _pauseConsumedFrame = -1;
 
             _actions.Player.Enable();
             _actions.Global.Enable();

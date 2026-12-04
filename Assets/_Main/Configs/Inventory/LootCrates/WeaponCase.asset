@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee2bb1fe62f09b64ca4839c911202fff, type: 3}
+  m_Name: WeaponCase
+  m_EditorClassIdentifier: LootContainerModule::LootContainerModule.LootContainerConfig
+  entries:
+  - item: {fileID: 11400000, guid: aa2b65cfebaeede41b6b25c1799ccfef, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 2e1cc59ce060015418073b915f4a5cea, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: c88ef2f2149f95e49a28456c88b5212e, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 0201489d340f0b54baa0b7ecf8a66490, type: 2}
+    weight: 10
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 5021c6f27732d974d9b250100331e880, type: 2}
+    weight: 7
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: ccb7824dacfa8b448a6f525fd019db15, type: 2}
+    weight: 10
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: d22e690ac873a504686c487d3a2edfae, type: 2}
+    weight: 7
+    minCount: 1
+    maxCount: 1
+  minItems: 2
+  maxItems: 4

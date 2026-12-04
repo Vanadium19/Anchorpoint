@@ -15,9 +15,11 @@ MonoBehaviour:
   displayName: Blackrock
   description: 
   icon: {fileID: -83341640, guid: 9a3059305a0136642a59eec1687f1598, type: 3}
+  rarity: {fileID: 11400000, guid: 2464c5a7f6ba4df08f513b2d9b1edf96, type: 2}
   nameKey: item_blackrock
   descriptionKey: 
-  dimensionsSo: {fileID: 11400000, guid: b1e414c9176b6ed429e1776447d3e10e, type: 2}
+  width: 3
+  height: 4
   equipmentSlotType: 2
   isEquippable: 1
   isStackable: 0
@@ -31,4 +33,5 @@ MonoBehaviour:
   effectData: {fileID: 0}
   isDropable: 1
   worldPrefab: {fileID: 657080748682000708, guid: 2a6743016d9e77345b36a791130b8e20, type: 3}
+  searchDuration: 2
   contextActionPreset: {fileID: 11400000, guid: 81c20552f56e2b7458b35c76d5e1e9ec, type: 2}

@@ -15,9 +15,11 @@ MonoBehaviour:
   displayName: M590A1
   description: 
   icon: {fileID: 21300000, guid: 9e7ec3a4e15c5814b91ccfa44f04bb0a, type: 3}
+  rarity: {fileID: 11400000, guid: 2464c5a7f6ba4df08f513b2d9b1edf96, type: 2}
   nameKey: item_shotgun_m590a1
   descriptionKey: 
-  dimensionsSo: {fileID: 11400000, guid: 10ccfe3c31ca7034aace03d080fdec3f, type: 2}
+  width: 5
+  height: 2
   equipmentSlotType: 80
   isEquippable: 1
   isStackable: 0
@@ -31,6 +33,7 @@ MonoBehaviour:
   effectData: {fileID: 0}
   isDropable: 1
   worldPrefab: {fileID: 3517526947254892658, guid: 712624b9be788444996555838e32910e, type: 3}
+  searchDuration: 2
   contextActionPreset: {fileID: 11400000, guid: 81c20552f56e2b7458b35c76d5e1e9ec, type: 2}
   weaponConfig: {fileID: 11400000, guid: 6c9fa48e6f2cdcc41922f8e02419c218, type: 2}
   weaponViewPrefab: {fileID: 7674212183257812187, guid: 75fb28f0199d4794a8b44cd5c3a1f908, type: 3}

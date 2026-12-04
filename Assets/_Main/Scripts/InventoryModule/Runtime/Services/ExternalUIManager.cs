@@ -1,5 +1,6 @@
 using System;
 using ComponentsModule;
+using InputModule;
 using UnityEngine;
 using Zenject;
 
@@ -10,6 +11,8 @@ namespace InventoryModule
         private readonly IInventoryManager _inventory;
         private readonly GameObject _externalPanel;
         private readonly GameObject _playerUI;
+
+        private IInputService _inputService;
 
         public event Action<IExternalUI> UIOpened;
         public event Action UIClosed;
@@ -23,6 +26,9 @@ namespace InventoryModule
 
         public IExternalUI Current { get; private set; }
 
+        [Inject]
+        private void InjectInput(IInputService inputService) => _inputService = inputService;
+
         public void Initialize()
         {
             _inventory.InventoryOpened += OnInventoryOpened;
@@ -31,6 +37,15 @@ namespace InventoryModule
 
         public void Tick()
         {
+            if (Current == null)
+                return;
+
+            if (_inputService != null && _inputService.TryConsumePause())
+            {
+                _inventory.CloseInventory();
+                return;
+            }
+
             if (Current is not Component component)
                 return;
 
@@ -51,6 +66,7 @@ namespace InventoryModule
 
             _inventory.OpenInventory();
             Current = ui;
+            _inputService?.SetModalUIOpen(true);
             HideExternalPanel();
             UIOpened?.Invoke(ui);
         }
@@ -66,6 +82,7 @@ namespace InventoryModule
         private void OnInventoryClosed()
         {
             Current = null;
+            _inputService?.SetModalUIOpen(false);
             ShowPlayerUI();
             UIClosed?.Invoke();
         }

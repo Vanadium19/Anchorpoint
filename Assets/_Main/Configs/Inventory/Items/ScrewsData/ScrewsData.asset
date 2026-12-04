@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e06d90400c70fad459eab823880ebef1, type: 3}
+  m_Name: ScrewsData
+  m_EditorClassIdentifier: InventoryModule::InventoryModule.ItemDataSo
+  displayName: Screws
+  description: 
+  icon: {fileID: 21300000, guid: 14d7da071accc2843af2a35bb3e06238, type: 3}
+  rarity: {fileID: 11400000, guid: 2464c5a7f6ba4df08f513b2d9b1edf96, type: 2}
+  nameKey: item_screws
+  descriptionKey: 
+  width: 1
+  height: 1
+  equipmentSlotType: 0
+  isEquippable: 0
+  isStackable: 1
+  maxStackSize: 20
+  isContainer: 0
+  containerGrids: {fileID: 0}
+  canRotate: 1
+  hasDurability: 0
+  maxDurability: 1
+  showDurability: 1
+  effectData: {fileID: 0}
+  isDropable: 1
+  worldPrefab: {fileID: 5591544338701984743, guid: 5c05052b7999db74abeebfc35296db46, type: 3}
+  searchDuration: 1
+  contextActionPreset: {fileID: 11400000, guid: 81c20552f56e2b7458b35c76d5e1e9ec, type: 2}

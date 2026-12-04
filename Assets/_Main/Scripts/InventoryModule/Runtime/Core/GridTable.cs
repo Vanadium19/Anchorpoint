@@ -223,6 +223,32 @@ namespace InventoryModule
             return null;
         }
 
+        public bool CanPlaceItemAnyDirection(ItemTable item)
+        {
+            if (item == null)
+                return false;
+
+            if (FindSpaceForObject(item) != null)
+                return true;
+
+            if (!item.CanRotate || !item.ItemDataSo.CanRotate)
+                return false;
+
+            var width = item.Height;
+            var height = item.Width;
+
+            for (var y = 0; y <= Height - height; y++)
+            {
+                for (var x = 0; x <= Width - width; x++)
+                {
+                    if (OverlapCheck(x, y, width, height, item))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
         // TODO: Код взят из ассета
         public ItemTable[] GetAllItems()
         {

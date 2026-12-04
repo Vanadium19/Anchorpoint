@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: InventoryModule::InventoryModule.ContextMenu.ContextActionPreset
   presetName: 
   actionConfigs:
+  - rid: 7496643934904608102
   - rid: 7132730415434956899
   - rid: 7132730415434956896
   - rid: 2114036783279505522
@@ -21,6 +22,10 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 7496643934904608102
+      type: {class: MoveActionConfig, ns: InventoryModule.ContextMenu.Configs, asm: InventoryModule}
+      data:
+        displayName: 
     - rid: 2114036783279505522
       type: {class: UseActionConfig, ns: InventoryModule.ContextMenu.Configs, asm: InventoryModule}
       data:

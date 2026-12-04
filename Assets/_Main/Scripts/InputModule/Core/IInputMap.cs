@@ -28,6 +28,7 @@ namespace InputModule
         bool IsRotatePressed { get; }
         bool IsSplitPressed { get; }
         bool IsPausePressed { get; }
+        bool IsControlHeld { get; }
 
         bool IsBuildPressed { get; }
 

@@ -26,6 +26,10 @@ namespace InventoryModule
 
         private Func<RectTransform> _layoutTargetGetter;
 
+        private readonly Vector3[] _corners = new Vector3[4];
+        private RectTransform _contentContainer;
+        private RectTransform _heightReference;
+
         public ItemTable ContainerItem { get; private set; }
 
         public ContainerSectionPresenter(IInventoryManager inventoryManager, IContainerGridFactory gridFactory)
@@ -45,10 +49,12 @@ namespace InventoryModule
         {
             ContainerItem = itemTable;
             _containerMetadata = metadata;
+            _contentContainer = contentContainer as RectTransform;
 
             var result = _gridFactory.BuildContainerGrids(itemTable, metadata, gridPrefab, contentContainer);
 
             _cContainerGrid = result.PrimaryGrid;
+            _heightReference = result.HeightReference;
             _contentGrids.Clear();
             _contentGrids.AddRange(result.Grids);
 
@@ -66,10 +72,12 @@ namespace InventoryModule
             ContainerItem = null;
             _containerMetadata = null;
             _cContainerGrid = grid;
+            _contentContainer = contentContainer as RectTransform;
 
             var result = _gridFactory.BuildMainInventoryGrid(grid, gridPrefab, contentContainer);
 
             _cContainerGrid = result.PrimaryGrid;
+            _heightReference = result.HeightReference;
             _contentGrids.Clear();
             _contentGrids.AddRange(result.Grids);
 
@@ -81,10 +89,12 @@ namespace InventoryModule
             ContainerItem = null;
             _containerMetadata = null;
             _cContainerGrid = existingGrid;
+            _contentContainer = contentContainer as RectTransform;
 
             var result = _gridFactory.BuildMainInventoryWithPanel(containerPanelPrefab, fallbackGridPrefab, existingGrid, contentContainer);
 
             _cContainerGrid = result.PrimaryGrid;
+            _heightReference = result.HeightReference;
             _contentGrids.Clear();
             _contentGrids.AddRange(result.Grids);
 
@@ -194,6 +204,23 @@ namespace InventoryModule
 
         public float CalculateContentHeight()
         {
+            if (_heightReference != null && _contentContainer != null)
+            {
+                _heightReference.GetWorldCorners(_corners);
+
+                var minY = float.MaxValue;
+
+                for (var i = 0; i < _corners.Length; i++)
+                {
+                    var local = _contentContainer.InverseTransformPoint(_corners[i]);
+
+                    if (local.y < minY)
+                        minY = local.y;
+                }
+
+                return Mathf.Max(0f, _contentContainer.rect.yMax - minY);
+            }
+
             if (_contentGrids.Count == 0)
                 return 0f;
 
@@ -204,7 +231,7 @@ namespace InventoryModule
                 if (grid == null)
                     continue;
 
-                var gridRect = grid.GetRectTransform();
+                var gridRect = grid.transform as RectTransform;
 
                 if (gridRect == null)
                     continue;

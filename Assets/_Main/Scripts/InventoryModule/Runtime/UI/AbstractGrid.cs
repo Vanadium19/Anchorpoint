@@ -16,40 +16,40 @@ namespace InventoryModule
         [SerializeField] protected int gridHeight = 10;
         [SerializeField] protected float tileSize = 50f;
 
-        [Header("Grid Colors")]
-        [SerializeField] protected Color gridBackgroundColor = new(0.15f, 0.15f, 0.15f, 1f);
-        [SerializeField] protected Color gridLineColor = new(0.4f, 0.4f, 0.4f, 1f);
-        [SerializeField] [Range(1f, 4f)] protected float lineThickness = 2f;
-
-        [Header("Highlight")]
-        [SerializeField] protected Color highlightColor = new(0, 1, 0, 0.3f);
-        [SerializeField] protected Color errorColor = new(1, 0, 0, 0.3f);
-
         private readonly List<AbstractItem> _itemUIs = new();
 
         private RectTransform _rectTransform;
+        private Image _backgroundImage;
         private Image _highlightImage;
+        private Image _highlightBorderImage;
 
         public GridTable Grid { get; private set; }
         public int GridWidth => gridWidth;
         public int GridHeight => gridHeight;
         public float TileSize => tileSize;
+        public float LineThickness => _style != null ? _style.LineThickness : 1f;
 
         private bool _gridDrawn;
         private Vector2Int _drawnGridSize;
         private int _lastItemsHash;
         private float _lastRefreshTime;
 
+        private readonly List<GridLine> _gridLines = new();
+        private Canvas _canvas;
+        private float _lastGridScale = -1f;
+
         private IGridService _gridService;
         private DiContainer _diContainer;
+        private GridStyleSo _style;
 
         protected DiContainer DiContainer => _diContainer;
 
         [Inject]
-        public void Construct(IGridService gridService, DiContainer container)
+        public void Construct(IGridService gridService, DiContainer container, GridStyleSo style)
         {
             _gridService = gridService;
             _diContainer = container;
+            _style = style;
         }
 
         private void Awake()
@@ -58,6 +58,7 @@ namespace InventoryModule
                 _gridService.RegisterGrid(this);
 
             _rectTransform = GetComponent<RectTransform>();
+            _canvas = GetComponentInParent<Canvas>();
 
             _rectTransform.anchorMin = new(0, 1);
             _rectTransform.anchorMax = new(0, 1);
@@ -82,6 +83,7 @@ namespace InventoryModule
             else
                 DrawGrid();
 
+            EnablePixelPerfect();
             CreateHighlightImage();
         }
 
@@ -151,10 +153,25 @@ namespace InventoryModule
             if (_highlightImage == null)
                 return;
 
+            x = Mathf.Clamp(x, 0, Mathf.Max(0, gridWidth - 1));
+            y = Mathf.Clamp(y, 0, Mathf.Max(0, gridHeight - 1));
+
+            width = Mathf.Clamp(width, 0, Mathf.Max(0, gridWidth - x));
+            height = Mathf.Clamp(height, 0, Mathf.Max(0, gridHeight - y));
+
+            if (width <= 0 || height <= 0)
+            {
+                HideHighlight();
+                return;
+            }
+
             _highlightImage.gameObject.SetActive(true);
-            _highlightImage.color = isValid ? highlightColor : errorColor;
+            _highlightImage.color = isValid ? _style.HighlightColor : _style.ErrorColor;
             _highlightImage.rectTransform.anchoredPosition = GetWorldPosition(x, y);
             _highlightImage.rectTransform.sizeDelta = new Vector2(width * tileSize, height * tileSize);
+
+            if (_highlightBorderImage != null)
+                _highlightBorderImage.color = isValid ? _style.HighlightBorderColor : _style.ErrorBorderColor;
         }
 
         public void SetGridTableOnly(GridTable newTable)
@@ -219,62 +236,167 @@ namespace InventoryModule
             if (transform.Find(GridBackgroundName) != null)
                 return;
 
+            EnablePixelPerfect();
+
+            var gridW = gridWidth * tileSize;
+            var gridH = gridHeight * tileSize;
+
             var bgObj = new GameObject(GridBackgroundName, typeof(RectTransform), typeof(Image));
             bgObj.transform.SetParent(transform, false);
-            var bgImage = bgObj.GetComponent<Image>();
-            bgImage.color = gridBackgroundColor;
+            _backgroundImage = bgObj.GetComponent<Image>();
             var bgRect = bgObj.GetComponent<RectTransform>();
             bgRect.anchorMin = new Vector2(0, 1);
             bgRect.anchorMax = new Vector2(0, 1);
             bgRect.pivot = new Vector2(0, 1);
             bgRect.anchoredPosition = Vector2.zero;
-            bgRect.sizeDelta = new Vector2(gridWidth * tileSize, gridHeight * tileSize);
+            bgRect.sizeDelta = new Vector2(gridW, gridH);
 
-            for (int i = 0; i <= gridHeight; i++)
-            {
-                CreateGridLine(0, i * tileSize, gridWidth * tileSize, i * tileSize);
-            }
+            for (var i = 0; i <= gridHeight; i++)
+                CreateGridLine(false, -i * tileSize, i == gridHeight, i == 0 || i == gridHeight);
 
-            for (int i = 0; i <= gridWidth; i++)
-            {
-                CreateGridLine(i * tileSize, 0, i * tileSize, gridHeight * tileSize);
-            }
+            for (var i = 0; i <= gridWidth; i++)
+                CreateGridLine(true, i * tileSize, i == gridWidth, i == 0 || i == gridWidth);
 
-            bgObj.transform.SetAsFirstSibling();
+            OrderGridVisuals(bgObj.transform);
+            ApplyBackgroundStyle();
             _drawnGridSize = new Vector2Int(gridWidth, gridHeight);
             _gridDrawn = true;
+            _lastGridScale = -1f;
+            UpdateGridGeometry();
         }
 
-        private void CreateGridLine(float x1, float y1, float x2, float y2)
+        private void ApplyBackgroundStyle()
+        {
+            if (_backgroundImage == null)
+                return;
+
+            var pattern = _style.BackgroundPattern;
+
+            if (pattern == GridBackgroundPattern.Solid)
+            {
+                _backgroundImage.sprite = null;
+                _backgroundImage.type = Image.Type.Simple;
+
+                var color = _style.BackgroundColor;
+                color.a *= _style.BackgroundOpacity;
+                _backgroundImage.color = color;
+                return;
+            }
+
+            var primary = _style.BackgroundColor;
+            primary.a = 1f;
+            var secondary = _style.PatternColor;
+            secondary.a = 1f;
+
+            var alpha = _style.BackgroundColor.a * _style.BackgroundOpacity;
+
+            _backgroundImage.sprite = GridPatternSprites.Get(pattern, primary, secondary);
+            _backgroundImage.type = Image.Type.Tiled;
+            _backgroundImage.color = new Color(1f, 1f, 1f, alpha);
+        }
+
+        private void EnablePixelPerfect()
+        {
+            var canvas = _canvas != null ? _canvas : GetComponentInParent<Canvas>();
+
+            if (canvas == null || canvas.renderMode == RenderMode.WorldSpace)
+                return;
+
+            _canvas = canvas;
+            canvas.pixelPerfect = true;
+        }
+
+        private void CreateGridLine(bool vertical, float position, bool atEnd, bool isBorder)
         {
             var lineObj = new GameObject(GridLineName, typeof(RectTransform), typeof(Image));
             lineObj.transform.SetParent(transform, false);
             var lineImage = lineObj.GetComponent<Image>();
-            lineImage.color = gridLineColor;
+            lineImage.color = isBorder ? _style.BorderColor : _style.LineColor;
 
             var lineRect = lineObj.GetComponent<RectTransform>();
             lineRect.anchorMin = new Vector2(0, 1);
             lineRect.anchorMax = new Vector2(0, 1);
             lineRect.pivot = new Vector2(0, 1);
 
-            var startPos = new Vector2(x1, -y1);
-            var endPos = new Vector2(x2, -y2);
+            _gridLines.Add(new GridLine(lineRect, vertical, position, atEnd, isBorder));
+        }
 
-            var width = Mathf.Abs(endPos.x - startPos.x);
-            var height = Mathf.Abs(endPos.y - startPos.y);
+        private void OrderGridVisuals(Transform background)
+        {
+            background.SetSiblingIndex(0);
 
-            var effectiveThickness = Mathf.Max(lineThickness, 2f);
+            var index = 1;
 
-            if (width < effectiveThickness)
-                width = effectiveThickness;
+            foreach (var line in _gridLines)
+            {
+                if (line.IsBorder)
+                    continue;
 
-            if (height < effectiveThickness)
-                height = effectiveThickness;
+                line.Rect.SetSiblingIndex(index++);
+            }
 
-            lineRect.anchoredPosition = new Vector2(Mathf.Min(startPos.x, endPos.x), Mathf.Max(startPos.y, endPos.y));
-            lineRect.sizeDelta = new Vector2(width, height);
+            foreach (var line in _gridLines)
+            {
+                if (!line.IsBorder)
+                    continue;
 
-            lineObj.transform.SetAsFirstSibling();
+                line.Rect.SetSiblingIndex(index++);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            UpdateGridGeometry();
+        }
+
+        private void UpdateGridGeometry()
+        {
+            if (_style == null || _gridLines.Count == 0)
+                return;
+
+            var canvas = _canvas != null ? _canvas : GetComponentInParent<Canvas>();
+
+            if (canvas == null || canvas.scaleFactor <= 0f)
+                return;
+
+            _canvas = canvas;
+
+            var scale = canvas.scaleFactor;
+
+            if (Mathf.Approximately(scale, _lastGridScale))
+                return;
+
+            _lastGridScale = scale;
+
+            if (_backgroundImage != null && _backgroundImage.sprite != null)
+            {
+                var cell = Mathf.Max(1, _style.PatternCellSize);
+                _backgroundImage.pixelsPerUnitMultiplier =
+                    canvas.referencePixelsPerUnit * scale / (_backgroundImage.sprite.pixelsPerUnit * cell);
+            }
+
+            var innerThickness = Mathf.Max(1f, _style.LineThickness) / scale;
+            var borderThickness = Mathf.Max(1f, _style.BorderThickness) / scale;
+            var gridW = gridWidth * tileSize;
+            var gridH = gridHeight * tileSize;
+
+            foreach (var line in _gridLines)
+            {
+                var thickness = line.IsBorder ? borderThickness : innerThickness;
+
+                if (line.Vertical)
+                {
+                    var x = line.AtEnd ? line.Position - thickness : line.Position;
+                    line.Rect.anchoredPosition = new Vector2(x, 0f);
+                    line.Rect.sizeDelta = new Vector2(thickness, gridH);
+                }
+                else
+                {
+                    var y = line.AtEnd ? line.Position + thickness : line.Position;
+                    line.Rect.anchoredPosition = new Vector2(0f, y);
+                    line.Rect.sizeDelta = new Vector2(gridW, thickness);
+                }
+            }
         }
 
         private void CreateHighlightImage()
@@ -282,7 +404,7 @@ namespace InventoryModule
             var highlightObj = new GameObject("Highlight", typeof(RectTransform), typeof(Image));
             highlightObj.transform.SetParent(transform, false);
             _highlightImage = highlightObj.GetComponent<Image>();
-            _highlightImage.color = highlightColor;
+            _highlightImage.color = _style.HighlightColor;
             _highlightImage.raycastTarget = false;
 
             var highlightRect = highlightObj.GetComponent<RectTransform>();
@@ -295,9 +417,12 @@ namespace InventoryModule
 
             var borderObj = new GameObject("HighlightBorder", typeof(RectTransform), typeof(Image));
             borderObj.transform.SetParent(highlightObj.transform, false);
-            var borderImage = borderObj.GetComponent<Image>();
-            borderImage.color = new Color(0, 1, 0, 0.8f);
-            borderImage.raycastTarget = false;
+            _highlightBorderImage = borderObj.GetComponent<Image>();
+            _highlightBorderImage.sprite = ItemBorderSprites.Get();
+            _highlightBorderImage.type = Image.Type.Sliced;
+            _highlightBorderImage.preserveAspect = false;
+            _highlightBorderImage.color = _style.HighlightBorderColor;
+            _highlightBorderImage.raycastTarget = false;
 
             var borderRect = borderObj.GetComponent<RectTransform>();
             borderRect.anchorMin = Vector2.zero;
@@ -336,6 +461,10 @@ namespace InventoryModule
                 child.SetParent(null, false);
                 Destroy(child.gameObject);
             }
+
+            _gridLines.Clear();
+            _backgroundImage = null;
+            _lastGridScale = -1f;
 
             DrawGrid();
         }
@@ -473,6 +602,24 @@ namespace InventoryModule
             }
 
             return hash;
+        }
+
+        private sealed class GridLine
+        {
+            public RectTransform Rect { get; }
+            public bool Vertical { get; }
+            public float Position { get; }
+            public bool AtEnd { get; }
+            public bool IsBorder { get; }
+
+            public GridLine(RectTransform rect, bool vertical, float position, bool atEnd, bool isBorder)
+            {
+                Rect = rect;
+                Vertical = vertical;
+                Position = position;
+                AtEnd = atEnd;
+                IsBorder = isBorder;
+            }
         }
     }
 }

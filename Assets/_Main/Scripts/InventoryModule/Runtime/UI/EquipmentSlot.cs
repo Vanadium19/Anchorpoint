@@ -131,6 +131,8 @@ namespace InventoryModule
 
                 if (useAspectRatioScaling)
                     ScaleItemToFitSlot(itemRect);
+
+                _equippedItemUI.ApplySlotDecorations(rectTransform);
             }
 
             if (item.IsContainer && _linkedSection == null)
@@ -145,6 +147,16 @@ namespace InventoryModule
                 return;
 
             _equippedItemUI = existingUI;
+
+            if (_equippedItemUI != null)
+            {
+                var itemRect = _equippedItemUI.GetComponent<RectTransform>();
+
+                if (useAspectRatioScaling)
+                    ScaleItemToFitSlot(itemRect);
+
+                _equippedItemUI.ApplySlotDecorations(rectTransform);
+            }
 
             if (item.IsContainer)
                 CreateContainerSection(item);
@@ -165,6 +177,9 @@ namespace InventoryModule
 
         public void DetachItemUI()
         {
+            if (_equippedItemUI != null)
+                _equippedItemUI.ClearSlotDecorations();
+
             _equippedItemUI = null;
             UpdateVisuals();
         }
@@ -236,8 +251,12 @@ namespace InventoryModule
 
         private void UpdateVisuals()
         {
-            if (slotImage != null)
-                slotImage.color = Color.white;
+            if (slotImage == null)
+                return;
+
+            var color = Color.white;
+            color.a = IsEquipped ? 0f : 1f;
+            slotImage.color = color;
         }
     }
 }
